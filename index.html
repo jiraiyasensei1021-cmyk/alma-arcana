@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#0B0914">
+  <meta name="description" content="Alma Arcana - Aprende Tarot Rider-Waite y Oráculo de Piedras">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="img/icon-192.png">
+  <title>Alma Arcana</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="header">
+    <div class="logo"><span class="logo-icon">✦</span> Alma Arcana</div>
+  </header>
+
+  <main id="app">
+    <!-- TAROT -->
+    <section id="tab-tarot" class="tab-content active">
+      <div class="filters">
+        <input type="search" id="tarot-search" placeholder="Buscar carta..." class="search-input">
+        <div class="filter-chips" id="tarot-filters">
+          <button class="chip active" data-suit="todos">Todos</button>
+          <button class="chip" data-suit="mayores">Mayores</button>
+          <button class="chip" data-suit="bastos">Bastos</button>
+          <button class="chip" data-suit="copas">Copas</button>
+          <button class="chip" data-suit="espadas">Espadas</button>
+          <button class="chip" data-suit="oros">Oros</button>
+        </div>
+      </div>
+      <div id="tarot-grid" class="card-grid"></div>
+    </section>
+
+    <!-- ORÁCULO -->
+    <section id="tab-oraculo" class="tab-content">
+      <div class="filters">
+        <div class="filter-chips" id="oraculo-filters">
+          <button class="chip active" data-filter="todos">Todos</button>
+          <button class="chip" data-filter="Coronario">Coronario</button>
+          <button class="chip" data-filter="Tercer Ojo">Tercer Ojo</button>
+          <button class="chip" data-filter="Corazón">Corazón</button>
+          <button class="chip" data-filter="Fuego">Fuego</button>
+          <button class="chip" data-filter="Tierra">Tierra</button>
+          <button class="chip" data-filter="Agua">Agua</button>
+          <button class="chip" data-filter="Aire">Aire</button>
+        </div>
+      </div>
+      <div id="oraculo-grid" class="card-grid"></div>
+    </section>
+
+    <!-- PRÁCTICA -->
+    <section id="tab-practica" class="tab-content">
+      <div class="practice-section">
+        <h2 class="section-title">Carta del Día</h2>
+        <p class="section-desc">Sacá una carta al azar del Tarot o del Oráculo de Piedras</p>
+        <div class="deck-choice">
+          <button class="deck-btn" data-deck="tarot">🃏 Tarot</button>
+          <button class="deck-btn" data-deck="oraculo">💎 Piedras</button>
+          <button class="deck-btn" data-deck="mixto">✨ Mixto</button>
+        </div>
+        <div id="card-of-day" class="card-result"></div>
+      </div>
+      <div class="practice-section">
+        <div class="diary-header">
+          <h2 class="section-title">📖 Diario de Tiradas</h2>
+          <button id="clear-diary" class="small-btn">Limpiar</button>
+        </div>
+        <div id="diary-list" class="diary-list"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL -->
+  <div id="modal" class="modal-overlay">
+    <div class="modal-card" id="modal-content"></div>
+  </div>
+
+  <!-- BOTTOM NAV -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-tab="tarot"><span class="nav-icon">🃏</span><span>Tarot</span></button>
+    <button class="nav-btn" data-tab="oraculo"><span class="nav-icon">💎</span><span>Piedras</span></button>
+    <button class="nav-btn" data-tab="practica"><span class="nav-icon">🔮</span><span>Práctica</span></button>
+  </nav>
+
+  <script src="data-tarot.js"></script>
+  <script src="data-oraculo.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
