@@ -12,12 +12,51 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header class="header">
-    <div class="logo"><span class="logo-icon">✦</span> Alma Arcana</div>
-  </header>
+  <header class="header"><div class="logo"><span class="logo-icon">✦</span> Alma Arcana</div></header>
 
   <main id="app">
-    <section id="tab-tarot" class="tab-content active" aria-label="Tarot">
+    <section id="tab-aprender" class="tab-content active" aria-label="Academia">
+      <div class="academy-hero">
+        <span class="academy-kicker">ACADEMIA ARCANA</span>
+        <h1>Tu camino desde principiante hasta lector consciente</h1>
+        <p>Aprendé observando, practicando y construyendo tus propias interpretaciones.</p>
+        <div class="progress-track"><div id="learning-progress"></div></div>
+        <div class="progress-label" id="progress-label">Nivel inicial · 0% completado</div>
+      </div>
+
+      <div class="learning-grid">
+        <article class="lesson-card">
+          <span class="lesson-number">01</span><span class="lesson-status">Fundamentos</span>
+          <h2>Primero entendé el mapa</h2>
+          <p>Arcanos Mayores, palos, elementos, números y postura lectora.</p>
+          <button class="lesson-btn" data-lesson="fundamentos">Empezar lección</button>
+        </article>
+        <article class="lesson-card">
+          <span class="lesson-number">02</span><span class="lesson-status">Observación</span>
+          <h2>Leé la imagen</h2>
+          <p>Aprendé a describir una carta antes de interpretar su significado.</p>
+          <button class="lesson-btn" data-lesson="observacion">Abrir ejercicio</button>
+        </article>
+        <article class="lesson-card">
+          <span class="lesson-number">03</span><span class="lesson-status">Práctica</span>
+          <h2>Construí una tirada</h2>
+          <p>Probá una tirada guiada de tres cartas y explicá cada posición.</p>
+          <button class="lesson-btn" data-lesson="tirada">Practicar ahora</button>
+        </article>
+        <article class="lesson-card">
+          <span class="lesson-number">04</span><span class="lesson-status">Evaluación</span>
+          <h2>Comprobá lo aprendido</h2>
+          <p>Respondé preguntas cortas y recibí una explicación al instante.</p>
+          <button class="lesson-btn" data-lesson="quiz">Resolver desafío</button>
+        </article>
+      </div>
+
+      <section id="lesson-workspace" class="lesson-workspace">
+        <div class="empty">Elegí una lección para comenzar.</div>
+      </section>
+    </section>
+
+    <section id="tab-tarot" class="tab-content" aria-label="Tarot">
       <div class="filters">
         <label class="sr-only" for="tarot-search">Buscar carta</label>
         <input type="search" id="tarot-search" placeholder="Buscar carta..." class="search-input">
@@ -67,12 +106,11 @@
     </section>
   </main>
 
-  <div id="modal" class="modal-overlay" role="dialog" aria-modal="true" aria-label="Detalle">
-    <div class="modal-card" id="modal-content"></div>
-  </div>
+  <div id="modal" class="modal-overlay" role="dialog" aria-modal="true" aria-label="Detalle"><div class="modal-card" id="modal-content"></div></div>
 
   <nav class="bottom-nav" aria-label="Navegación principal">
-    <button class="nav-btn active" data-tab="tarot"><span class="nav-icon">🃏</span><span>Tarot</span></button>
+    <button class="nav-btn active" data-tab="aprender"><span class="nav-icon">🎓</span><span>Aprender</span></button>
+    <button class="nav-btn" data-tab="tarot"><span class="nav-icon">🃏</span><span>Tarot</span></button>
     <button class="nav-btn" data-tab="oraculo"><span class="nav-icon">💎</span><span>Piedras</span></button>
     <button class="nav-btn" data-tab="practica"><span class="nav-icon">🔮</span><span>Práctica</span></button>
   </nav>
