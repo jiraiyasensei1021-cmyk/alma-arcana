@@ -1,12 +1,5 @@
-{
-  "name": "Alma Arcana - Tarot y Oráculo de Piedras",
-  "short_name": "Alma Arcana",
-  "description": "Aprende Tarot Rider-Waite y Oráculo de Piedras",
-  "start_url": "/",
-  "scope": "/",
-  "display": "standalone",
-  "background_color": "#0B0914",
-  "theme_color": "#D4AF37",
-  "orientation": "portrait",
-  "icons": []
-}
+# Alma Arcana
+
+PWA educativa de Tarot Rider-Waite y Oráculo de Piedras.
+
+Incluye Academia Arcana, las 78 cartas, tiradas guiadas, diario local y oráculo de piedras.

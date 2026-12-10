@@ -1,134 +1,19 @@
-// === ACADEMIA ===
-const LESSON_PROGRESS_KEY = 'alma-arcana-learning-progress';
-
-function getLearningProgress() {
-  try { return JSON.parse(localStorage.getItem(LESSON_PROGRESS_KEY) || '{}'); }
-  catch { return {}; }
-}
-
-function completeLesson(name) {
-  const progress = getLearningProgress();
-  progress[name] = true;
-  localStorage.setItem(LESSON_PROGRESS_KEY, JSON.stringify(progress));
-  updateLearningProgress();
-}
-
-function updateLearningProgress() {
-  const progress = getLearningProgress();
-  const count = ['fundamentos','observacion','tirada','quiz'].filter(name => progress[name]).length;
-  const percent = count * 25;
-  const bar = $('#learning-progress');
-  const label = $('#progress-label');
-  if (bar) bar.style.width = percent + '%';
-  if (label) {
-    const level = percent === 100 ? 'Ruta completa' : percent >= 75 ? 'Nivel explorador' : percent >= 50 ? 'Nivel practicante' : percent >= 25 ? 'Nivel iniciado' : 'Nivel inicial';
-    label.textContent = level + ' · ' + percent + '% completado';
-  }
-}
-
-function openLesson(name) {
-  const workspace = $('#lesson-workspace');
-  if (!workspace) return;
-
-  if (name === 'fundamentos') {
-    workspace.innerHTML = `<h2>1. Los fundamentos del Tarot</h2>
-      <div class="lesson-content">
-        <div class="lesson-step"><span>1</span><div><h3>Arcanos Mayores</h3><p>Son 22 cartas numeradas del 0 al 21. Representan aprendizajes, etapas y temas profundos.</p></div></div>
-        <div class="lesson-step"><span>2</span><div><h3>Cuatro palos</h3><p>Bastos: acción y creatividad. Copas: emociones y vínculos. Espadas: pensamiento y verdad. Oros: cuerpo, trabajo y recursos.</p></div></div>
-        <div class="lesson-step"><span>3</span><div><h3>Posición e intención</h3><p>Una carta no significa lo mismo según su lugar en una tirada o la pregunta que la acompañe.</p></div></div>
-      </div>
-      <div class="reflection-box"><strong>Pregunta de reflexión:</strong><p>¿Qué palo asociarías con una decisión difícil que debés tomar ahora?</p></div>
-      <button class="lesson-complete" onclick="completeLesson('fundamentos');openLesson('fundamentos')">✓ Completar fundamentos</button>`;
-  }
-
-  if (name === 'observacion') {
-    const card = TAROT_DATA[Math.floor(Math.random() * 22)];
-    workspace.innerHTML = `<h2>2. Observación consciente</h2>
-      <p class="lesson-intro">No busques primero el significado. Primero describí lo que aparece delante de tus ojos.</p>
-      <div class="observation-card">${card.image ? `<img src="${card.image}" alt="${card.name}">` : '<span>🃏</span>'}<div><h3>${card.name}</h3><p>Mirá: sujeto principal, dirección, color, postura, cielo, tierra y elementos.</p></div></div>
-      <div class="observation-prompts">
-        <label>¿Qué figura llama primero tu atención?<textarea data-observation="figure" placeholder="Escribí lo que observás..."></textarea></label>
-        <label>¿Qué emoción transmite la escena?<textarea data-observation="emotion" placeholder="Ej.: calma, movimiento, tensión..."></textarea></label>
-        <button class="lesson-complete" onclick="saveObservation('${card.name}')">Guardar observación</button>
-      </div>`;
-  }
-
-  if (name === 'tirada') {
-    startThreeCardSpread();
-  }
-
-  if (name === 'quiz') {
-    startQuiz();
-  }
-
-  workspace.scrollIntoView({ behavior: 'smooth', block: 'start' });
-}
-
-function saveObservation(cardName) {
-  const fields = [...document.querySelectorAll('[data-observation]')];
-  const observation = { cardName, figure: fields[0]?.value.trim(), emotion: fields[1]?.value.trim(), date: new Date().toISOString() };
-  if (!observation.figure || !observation.emotion) {
-    alert('Completá las dos preguntas para guardar tu observación.');
-    return;
-  }
-  const saved = JSON.parse(localStorage.getItem('alma-arcana-observations') || '[]');
-  saved.unshift(observation);
-  localStorage.setItem('alma-arcana-observations', JSON.stringify(saved.slice(0, 30)));
-  completeLesson('observacion');
-  $('#lesson-workspace').innerHTML = `<div class="success-panel"><span>✦</span><h2>Observación guardada</h2><p>Tu descripción pertenece a tu experiencia. Esa es una habilidad clave para leer con criterio propio.</p><button class="lesson-complete" onclick="openLesson('tirada')">Continuar con una tirada</button></div>`;
-}
-
-function startThreeCardSpread() {
-  const cards = [];
-  const pool = [...TAROT_DATA];
-  for (let i = 0; i < 3; i++) cards.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
-  const positions = ['Situación actual','Lo que podés aprender','Tendencia próxima'];
-  $('#lesson-workspace').innerHTML = `<h2>3. Tirada guiada de tres cartas</h2>
-    <p class="lesson-intro">Usá esta tirada para practicar, no para predecir hechos inevitables. Formulá una pregunta abierta.</p>
-    <div class="spread-grid">${cards.map((card,i) => `<article class="spread-card">${card.image ? `<img src="${card.image}" alt="${card.name}">` : '<span>🃏</span>'}<b>${positions[i]}</b><strong>${card.name}</strong></article>`).join('')}</div>
-    <label class="spread-question">Tu pregunta<textarea id="spread-question" placeholder="¿Qué necesito comprender para avanzar con más claridad?"></textarea></label>
-    <button class="lesson-complete" onclick="completeLesson('tirada');this.textContent='✓ Práctica completada'">Completar práctica</button>`;
-}
-
-const QUIZZES = [
-  { question:'¿Qué representan principalmente los Arcanos Mayores?', options:['Solo números','Aprendizajes y etapas importantes','Cartas sin significado'], answer:1, explanation:'Los Arcanos Mayores suelen describir temas amplios, etapas del camino y procesos profundos.' },
-  { question:'¿Qué palo se relaciona con emociones y vínculos?', options:['Copas','Espadas','Oros'], answer:0, explanation:'Copas se asocia tradicionalmente con emociones, afectos, relaciones e intuición.' },
-  { question:'¿Cuál es el primer paso para interpretar una carta?', options:['Memorizar todo','Observar la imagen','Invertirla siempre'], answer:1, explanation:'Observar primero ayuda a construir una interpretación basada en escenas, símbolos y contexto.' }
-];
-let quizIndex = 0;
-
-function startQuiz() {
-  quizIndex = 0;
-  renderQuiz();
-}
-
-function renderQuiz() {
-  const quiz = QUIZZES[quizIndex];
-  $('#lesson-workspace').innerHTML = `<h2>4. Desafío de comprensión</h2>
-    <div class="quiz-card"><span>Pregunta ${quizIndex + 1} de ${QUIZZES.length}</span><h3>${quiz.question}</h3>
-      ${quiz.options.map((option,i) => `<button class="quiz-option" onclick="answerQuiz(${i})">${option}</button>`).join('')}
-      <div id="quiz-feedback"></div>
-    </div>`;
-}
-
-function answerQuiz(choice) {
-  const quiz = QUIZZES[quizIndex];
-  const correct = choice === quiz.answer;
-  $$('.quiz-option').forEach((button,i) => {
-    button.disabled = true;
-    if (i === quiz.answer) button.classList.add('correct');
-    if (i === choice && !correct) button.classList.add('incorrect');
-  });
-  $('#quiz-feedback').innerHTML = `<p class="${correct ? 'correct-text' : 'incorrect-text'}">${correct ? '¡Correcto!' : 'No exactamente.'} ${quiz.explanation}</p>
-    <button class="lesson-complete" onclick="${quizIndex < QUIZZES.length-1 ? 'nextQuiz()' : 'finishQuiz()'}">${quizIndex < QUIZZES.length-1 ? 'Siguiente pregunta' : 'Finalizar desafío'}</button>`;
-}
-
-function nextQuiz() { quizIndex++; renderQuiz(); }
-function finishQuiz() {
-  completeLesson('quiz');
-  $('#lesson-workspace').innerHTML = `<div class="success-panel"><span>✦</span><h2>Desafío completado</h2><p>Ya recorriste los fundamentos, la observación, una tirada y una evaluación. Ahora podés profundizar carta por carta.</p><button class="lesson-complete" onclick="document.querySelector('[data-tab=tarot]').click()">Explorar las cartas</button></div>`;
-}
-
-// Se añade al final del sistema de navegación existente
-$$('.lesson-btn').forEach(button => button.addEventListener('click', () => openLesson(button.dataset.lesson)));
-updateLearningProgress();
+const $=(s)=>document.querySelector(s);const $$=(s)=>[...document.querySelectorAll(s)];let currentTarotFilter='todos',currentOraculoFilter='todos',tarotSearchQuery='',isRotated=false;
+$$('.nav-btn').forEach(button=>button.addEventListener('click',()=>{$$('.nav-btn').forEach(b=>b.classList.remove('active'));$$('.tab-content').forEach(t=>t.classList.remove('active'));button.classList.add('active');$('#tab-'+button.dataset.tab)?.classList.add('active')}));
+function renderTarot(){const grid=$('#tarot-grid');if(!grid||!Array.isArray(TAROT_DATA))return;const filtered=TAROT_DATA.filter(c=>(currentTarotFilter==='todos'||c.suit===currentTarotFilter)&&(!tarotSearchQuery||c.name.toLowerCase().includes(tarotSearchQuery)));grid.innerHTML=filtered.length?filtered.map(c=>`<article class="mini-card" role="button" tabindex="0" onclick="openTarotModal(${c.id})"><div class="mini-card-img">${c.image?`<img src="${c.image}" alt="${c.name}" loading="lazy" onerror="this.parentElement.textContent='🃏'">`:'🃏'}</div><div class="mini-card-name">${c.name}</div><div class="mini-card-suit">${c.suit==='mayores'?'Arcano Mayor':c.suit}</div></article>`).join(''):'<div class="empty">No se encontraron cartas</div>'}
+function openTarotModal(id){const c=TAROT_DATA.find(x=>x.id===id);if(!c)return;isRotated=false;$('#modal-content').innerHTML=`<button class="modal-close" onclick="closeModal()">✕</button><div class="modal-img" id="modal-img">${c.image?`<img src="${c.image}" alt="${c.name}" onerror="this.parentElement.textContent='🃏'">`:'🃏'}</div><div class="modal-body"><div class="modal-title">${c.name}</div><div class="modal-subtitle">${c.suit==='mayores'?'Arcano Mayor':'Arcano Menor'} · ${c.number}</div><div class="keywords">${c.keywords.map(k=>`<span class="keyword">${k}</span>`).join('')}</div><div class="info-block"><div class="info-label">Significado al Derecho</div><div class="info-text">${c.upright}</div></div><div class="info-block"><div class="info-label">Significado Invertido</div><div class="info-text">${c.reversed}</div></div><button class="rotate-btn" onclick="toggleRotate()">↻ Rotar carta 180°</button><div class="info-block"><div class="info-label">Simbología Visual</div><div class="info-text">${c.symbolism}</div></div><div class="info-block"><div class="info-label">Correspondencia</div><div class="astro-badge">✦ ${c.astrology} · ${c.element}</div></div></div>`;$('#modal')?.classList.add('show')}
+function toggleRotate(){isRotated=!isRotated;$('#modal-img')?.classList.toggle('card-rotated');const l=$('.rotate-btn');if(l)l.textContent=isRotated?'↻ Volver a posición normal':'↻ Rotar carta 180°'}
+$('#tarot-search')?.addEventListener('input',e=>{tarotSearchQuery=e.target.value.trim().toLowerCase();renderTarot()});$$('#tarot-filters .chip').forEach(ch=>ch.addEventListener('click',()=>{$$('#tarot-filters .chip').forEach(b=>b.classList.remove('active'));ch.classList.add('active');currentTarotFilter=ch.dataset.suit;renderTarot()}));
+function renderOraculo(){const grid=$('#oraculo-grid');if(!grid||!Array.isArray(ORACULO_DATA))return;const f=ORACULO_DATA.filter(c=>currentOraculoFilter==='todos'||c.chakra===currentOraculoFilter||c.element===currentOraculoFilter);grid.innerHTML=f.map(c=>`<article class="mini-card" onclick="openOraculoModal(${c.id})"><div class="mini-card-img">${c.image?`<img src="${c.image}" alt="${c.name}" loading="lazy" onerror="this.parentElement.textContent='💎'">`:'💎'}</div><div class="mini-card-name">${c.name}</div><div class="mini-card-suit">${c.chakra}</div></article>`).join('')}
+function openOraculoModal(id){const c=ORACULO_DATA.find(x=>x.id===id);if(!c)return;$('#modal-content').innerHTML=`<button class="modal-close" onclick="closeModal()">✕</button><div class="modal-img">${c.image?`<img src="${c.image}" alt="${c.name}">`:'💎'}</div><div class="modal-body"><div class="modal-title">${c.name}</div><div class="modal-subtitle">Chakra: ${c.chakra} · Elemento: ${c.element}</div><div class="keywords">${c.keywords.map(k=>`<span class="keyword">${k}</span>`).join('')}</div><div class="info-block"><div class="info-label">Mensaje Guía</div><div class="info-text">${c.message}</div></div><div class="info-block"><div class="info-label">Energía Bloqueada</div><div class="shadow-block"><div class="info-text">${c.shadow}</div></div></div><div class="info-block"><div class="info-label">Consejo Práctico</div><div class="info-text">${c.advice}</div></div></div>`;$('#modal')?.classList.add('show')}
+$$('#oraculo-filters .chip').forEach(ch=>ch.addEventListener('click',()=>{$$('#oraculo-filters .chip').forEach(b=>b.classList.remove('active'));ch.classList.add('active');currentOraculoFilter=ch.dataset.filter;renderOraculo()}));
+function closeModal(){ $('#modal')?.classList.remove('show') }$('#modal')?.addEventListener('click',e=>{if(e.target===$('#modal'))closeModal()});document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
+$$('.deck-btn').forEach(b=>b.addEventListener('click',()=>drawCardOfDay(b.dataset.deck)));
+function drawCardOfDay(deck){let card,isTarot=false,reversed=false;if(deck==='tarot'){card=TAROT_DATA[Math.floor(Math.random()*TAROT_DATA.length)];isTarot=true;reversed=Math.random()<.5}else if(deck==='oraculo'){card=ORACULO_DATA[Math.floor(Math.random()*ORACULO_DATA.length)]}else if(Math.random()<.5){card=TAROT_DATA[Math.floor(Math.random()*TAROT_DATA.length)];isTarot=true;reversed=Math.random()<.5}else card=ORACULO_DATA[Math.floor(Math.random()*ORACULO_DATA.length)];const r=$('#card-of-day');if(!r)return;r.classList.add('has-card');r.innerHTML=`<div class="result-card" onclick="${isTarot?`openTarotModal(${card.id})`:`openOraculoModal(${card.id})`}"><div class="result-card-img" style="${reversed?'transform:rotate(180deg)':''}">${isTarot&&card.image?`<img src="${card.image}" alt="${card.name}">`:isTarot?'🃏':'💎'}</div><div class="result-card-name">${card.name}</div><div class="result-card-info">${isTarot?'Tarot':'Oráculo'} ${reversed?'· Invertida':'· Derecho'}</div></div>`;saveToDiary({date:new Date().toISOString(),cardName:card.name,deck:isTarot?'Tarot':'Oráculo',reversed,type:isTarot?'tarot':'oraculo',id:card.id})}
+function getDiary(){try{return JSON.parse(localStorage.getItem('alma-arcana-diary')||'[]')}catch{return[]}}function saveToDiary(e){const d=getDiary();d.unshift(e);localStorage.setItem('alma-arcana-diary',JSON.stringify(d.slice(0,50)));renderDiary()}function renderDiary(){const l=$('#diary-list');if(!l)return;const d=getDiary();l.innerHTML=d.length?d.map(e=>`<div class="diary-entry" onclick="${e.type==='tarot'?`openTarotModal(${e.id})`:`openOraculoModal(${e.id})`} "><div class="diary-date">${new Date(e.date).toLocaleString('es-AR')}</div><div class="diary-card-name">${e.cardName}${e.reversed?' ↺':''}</div></div>`).join(''):'<div class="empty">Aún no hay tiradas guardadas</div>'}$('#clear-diary')?.addEventListener('click',()=>{if(confirm('¿Borrar todas las tiradas?')){localStorage.removeItem('alma-arcana-diary');renderDiary()}});
+const LESSON_PROGRESS_KEY='alma-arcana-learning-progress';function getLearningProgress(){try{return JSON.parse(localStorage.getItem(LESSON_PROGRESS_KEY)||'{}')}catch{return{}}}function completeLesson(n){const p=getLearningProgress();p[n]=true;localStorage.setItem(LESSON_PROGRESS_KEY,JSON.stringify(p));updateLearningProgress()}function updateLearningProgress(){const p=getLearningProgress(),n=['fundamentos','observacion','tirada','quiz'].filter(x=>p[x]).length,percent=n*25,b=$('#learning-progress'),l=$('#progress-label');if(b)b.style.width=percent+'%';if(l)l.textContent=(percent===100?'Ruta completa':percent>=75?'Nivel explorador':percent>=50?'Nivel practicante':percent>=25?'Nivel iniciado':'Nivel inicial')+' · '+percent+'% completado'}
+function openLesson(name){const w=$('#lesson-workspace');if(!w)return;if(name==='fundamentos')w.innerHTML=`<h2>1. Los fundamentos del Tarot</h2><div class="lesson-content"><div class="lesson-step"><span>1</span><div><h3>Arcanos Mayores</h3><p>Son 22 cartas del 0 al 21 que representan aprendizajes y procesos.</p></div></div><div class="lesson-step"><span>2</span><div><h3>Cuatro palos</h3><p>Bastos: acción. Copas: emociones. Espadas: pensamiento. Oros: trabajo y recursos.</p></div></div><div class="lesson-step"><span>3</span><div><h3>Posición e intención</h3><p>Una carta cambia según la pregunta y su posición.</p></div></div></div><div class="reflection-box"><strong>Pregunta:</strong><p>¿Qué palo asociarías con una decisión difícil?</p></div><button class="lesson-complete" onclick="completeLesson('fundamentos')">✓ Completar fundamentos</button>`;if(name==='observacion'){const c=TAROT_DATA[Math.floor(Math.random()*22)];w.innerHTML=`<h2>2. Observación consciente</h2><p class="lesson-intro">Describí antes de interpretar.</p><div class="observation-card">${c.image?`<img src="${c.image}" alt="${c.name}">`:'🃏'}<div><h3>${c.name}</h3><p>Mirá el sujeto principal, la postura, la dirección y los elementos.</p></div></div><div class="observation-prompts"><label>¿Qué figura llama tu atención?<textarea data-observation="figure"></textarea></label><label>¿Qué emoción transmite?<textarea data-observation="emotion"></textarea></label><button class="lesson-complete" onclick="saveObservation('${c.name}')">Guardar observación</button></div>`}if(name==='tirada')startThreeCardSpread();if(name==='quiz')startQuiz();w.scrollIntoView({behavior:'smooth',block:'start'})}
+function saveObservation(cardName){const f=$$('[data-observation]'),o={cardName,figure:f[0]?.value.trim(),emotion:f[1]?.value.trim(),date:new Date().toISOString()};if(!o.figure||!o.emotion){alert('Completá las dos preguntas');return}const s=JSON.parse(localStorage.getItem('alma-arcana-observations')||'[]');s.unshift(o);localStorage.setItem('alma-arcana-observations',JSON.stringify(s.slice(0,30)));completeLesson('observacion');$('#lesson-workspace').innerHTML='<div class="success-panel"><span>✦</span><h2>Observación guardada</h2><p>Describir antes de interpretar es una habilidad esencial.</p></div>'}
+function startThreeCardSpread(){const cards=[],pool=[...TAROT_DATA];for(let i=0;i<3;i++)cards.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0]);const p=['Situación actual','Lo que podés aprender','Tendencia próxima'];$('#lesson-workspace').innerHTML=`<h2>3. Tirada guiada de tres cartas</h2><p class="lesson-intro">Formulá una pregunta abierta y práctica.</p><div class="spread-grid">${cards.map((c,i)=>`<article class="spread-card">${c.image?`<img src="${c.image}" alt="${c.name}">`:'🃏'}<b>${p[i]}</b><strong>${c.name}</strong></article>`).join('')}</div><button class="lesson-complete" onclick="completeLesson('tirada')">Completar práctica</button>`}
+const QUIZZES=[{q:'¿Qué representan los Arcanos Mayores?',o:['Solo números','Aprendizajes y etapas','Cartas sin significado'],a:1,e:'Representan temas amplios y aprendizajes profundos.'},{q:'¿Qué palo se relaciona con emociones?',o:['Copas','Espadas','Oros'],a:0,e:'Copas se relaciona tradicionalmente con emociones y vínculos.'},{q:'¿Primer paso para interpretar una carta?',o:['Memorizar todo','Observar la imagen','Invertirla siempre'],a:1,e:'Observar primero permite interpretar con criterio propio.'}];let quizIndex=0;function startQuiz(){quizIndex=0;renderQuiz()}function renderQuiz(){const q=QUIZZES[quizIndex];$('#lesson-workspace').innerHTML=`<h2>4. Desafío de comprensión</h2><div class="quiz-card"><span>Pregunta ${quizIndex+1} de ${QUIZZES.length}</span><h3>${q.q}</h3>${q.o.map((o,i)=>`<button class="quiz-option" onclick="answerQuiz(${i})">${o}</button>`).join('')}<div id="quiz-feedback"></div></div>`}function answerQuiz(i){const q=QUIZZES[quizIndex],ok=i===q.a;$$('.quiz-option').forEach((b,n)=>{b.disabled=true;if(n===q.a)b.classList.add('correct');if(n===i&&!ok)b.classList.add('incorrect')});$('#quiz-feedback').innerHTML=`<p class="${ok?'correct-text':'incorrect-text'}">${ok?'¡Correcto!':'No exactamente.'} ${q.e}</p><button class="lesson-complete" onclick="${quizIndex<QUIZZES.length-1?'nextQuiz()':'finishQuiz()'}">${quizIndex<QUIZZES.length-1?'Siguiente':'Finalizar'}</button>`}function nextQuiz(){quizIndex++;renderQuiz()}function finishQuiz(){completeLesson('quiz');$('#lesson-workspace').innerHTML='<div class="success-panel"><span>✦</span><h2>Desafío completado</h2><p>Ya recorriste los fundamentos, la observación, una tirada y una evaluación.</p></div>'}
+$$('.lesson-btn').forEach(b=>b.addEventListener('click',()=>openLesson(b.dataset.lesson)));renderTarot();renderOraculo();renderDiary();updateLearningProgress();if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
