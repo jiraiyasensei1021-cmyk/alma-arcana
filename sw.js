@@ -1,4 +1,4 @@
-const CACHE_NAME = 'alma-arcana-v2';
+const CACHE_NAME = 'alma-arcana-v3';
 const LOCAL_ASSETS = ['./', './index.html', './style.css', './app.js', './data-tarot.js', './data-oraculo.js', './manifest.json'];
 
 self.addEventListener('install', event => {

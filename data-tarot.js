@@ -47,9 +47,11 @@ const SUITS = {
 };
 
 const COURTS = ['As','Dos','Tres','Cuatro','Cinco','Seis','Siete','Ocho','Nueve','Diez','Paje','Caballero','Reina','Rey'];
-
 const MINOR_KEYWORDS = {
-  bastos: ['Inspiración','Acción','Coraje'], copas: ['Emoción','Intuición','Relación'], espadas: ['Pensamiento','Verdad','Decisión'], oros: ['Trabajo','Recursos','Estabilidad']
+  bastos: ['Inspiración','Acción','Coraje'],
+  copas: ['Emoción','Intuición','Relación'],
+  espadas: ['Pensamiento','Verdad','Decisión'],
+  oros: ['Trabajo','Recursos','Estabilidad']
 };
 
 let nextId = MAJORS.length;
@@ -59,22 +61,22 @@ for (const [suit, [filenameSuit, label]] of Object.entries(SUITS)) {
   for (let n = 1; n <= 14; n++) {
     const rank = COURTS[n - 1];
     const imageNumber = n.toString().padStart(2, '0');
-    const isCourt = n >= 11;
-    const upright = isCourt
-      ? `La energía del ${rank.toLowerCase()} de ${label.toLower().concat('s')} representa una cualidad humana, una persona o una forma de actuar relacionada con ${MINOR_KEYWORDS[suit].join(', ').toLowerCase()}.`
-      : `El ${rank} de ${label.toLower().concat('s')} apunta a ${MINOR_KEYWORDS[suit][n % 3].toLower().concat('s')}, crecimiento gradual y consciencia sobre una situación concreta.`;
-    const reversed = `Invertido, ${rank} de ${label.toLower().concat('s')} invita a revisar bloqueos, excesos o falta de equilibrio en ${MINOR_KEYWORDS[suit].join(', ').toLowerCase()}.`;
+    const suitName = `${label.toLowerCase()}s`;
+    const upright = n >= 11
+      ? `La energía del ${rank.toLowerCase()} de ${suitName} representa una cualidad humana, una persona o una forma de actuar relacionada con ${MINOR_KEYWORDS[suit].join(', ').toLowerCase()}.`
+      : `El ${rank} de ${suitName} apunta a ${MINOR_KEYWORDS[suit][n % 3].toLowerCase()}, crecimiento gradual y consciencia sobre una situación concreta.`;
+    const reversed = `Invertido, ${rank} de ${suitName} invita a revisar bloqueos, excesos o falta de equilibrio en ${MINOR_KEYWORDS[suit].join(', ').toLowerCase()}.`;
 
     MINORS.push({
       id: nextId++,
-      name: `${rank} de ${label.toLower().concat('s')}`,
+      name: `${rank} de ${suitName}`,
       number: String(n),
       suit,
       image: RW_BASE + `${filenameSuit}${imageNumber}.jpg`,
       keywords: MINOR_KEYWORDS[suit],
       upright,
       reversed,
-      symbolism: `Ilustración clásica Rider-Waite de ${rank} de ${label.toLower().concat('s')}, con escenas y símbolos propios de su palo.`,
+      symbolism: `Ilustración clásica Rider-Waite de ${rank} de ${suitName}, con escenas y símbolos propios de su palo.`,
       astrology: 'Correspondencia menor',
       element: suit === 'bastos' ? 'Fuego' : suit === 'copas' ? 'Agua' : suit === 'espadas' ? 'Aire' : 'Tierra'
     });
